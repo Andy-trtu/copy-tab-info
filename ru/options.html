@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Настройки — Копировать адрес и заголовок</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<header class="top">
+  <img src="icons/icon48.png" alt="" width="40" height="40">
+  <div>
+    <h1>Копировать адрес и заголовок</h1>
+    <p class="muted">Левый клик по кнопке — выполнить. Правый клик — меню с настройками и быстрыми действиями.
+      Горячая клавиша: <kbd id="shortcut">—</kbd> <button type="button" class="link" id="editShortcut">изменить</button></p>
+  </div>
+  <span id="saved" class="saved" aria-live="polite"></span>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card">
+      <h2>Что копировать</h2>
+
+      <label class="field">
+        <span>Формат</span>
+        <select name="preset" id="preset"></select>
+      </label>
+
+      <label class="field">
+        <span>Шаблон для одной вкладки</span>
+        <textarea name="template" id="template" rows="3" spellcheck="false"></textarea>
+      </label>
+      <div class="chips" id="chips"></div>
+      <p class="hint">К <code>{title}</code> и <code>{url}</code> можно добавить <code>_md</code>, <code>_html</code> или <code>_csv</code> —
+        значение будет экранировано для Markdown, HTML или CSV. Например: <code>{title_md}</code>.</p>
+
+      <div class="field">
+        <span>Разделитель между вкладками</span>
+        <div class="seg">
+          <label><input type="radio" name="separator" value="newline"> Перевод строки</label>
+          <label><input type="radio" name="separator" value="blank"> Пустая строка</label>
+          <label><input type="radio" name="separator" value="custom"> Свой</label>
+        </div>
+        <input type="text" name="customSeparator" id="customSeparator" spellcheck="false" placeholder="\n---\n">
+      </div>
+
+      <label class="field">
+        <span>Шапка списка <small class="muted">(если вкладок больше одной; можно оставить пустой)</small></span>
+        <input type="text" name="header" spellcheck="false" placeholder="Вкладки {date} {time} ({count} шт.)">
+      </label>
+
+      <label class="check"><input type="checkbox" name="decodeUrl">
+        Показывать кириллицу в адресах <small class="muted">(…/wiki/Москва вместо …/wiki/%D0%9C%D0%BE…)</small></label>
+      <label class="check"><input type="checkbox" name="richHtml">
+        Также класть в буфер HTML-ссылки <small class="muted">(при вставке в Word, почту, Google Docs будут кликабельные ссылки)</small></label>
+    </section>
+
+    <section class="card">
+      <h2>Какие вкладки</h2>
+      <div class="radios">
+        <label><input type="radio" name="scope" value="current"> Только текущая вкладка</label>
+        <label><input type="radio" name="scope" value="highlighted"> Выделенные вкладки <small class="muted">(Ctrl/Shift + клик по вкладкам)</small></label>
+        <label><input type="radio" name="scope" value="window"> Все вкладки текущего окна</label>
+        <label><input type="radio" name="scope" value="all"> Все вкладки во всех окнах</label>
+      </div>
+      <label class="check"><input type="checkbox" name="skipInternal"> Пропускать служебные страницы (browser://, chrome://, страницы расширений)</label>
+      <label class="check"><input type="checkbox" name="skipPinned"> Пропускать закреплённые вкладки</label>
+    </section>
+
+    <section class="card">
+      <h2>Куда</h2>
+      <div class="radios">
+        <label><input type="radio" name="destination" value="clipboard"> В буфер обмена</label>
+        <label><input type="radio" name="destination" value="file"> Сразу в файл</label>
+        <label><input type="radio" name="destination" value="both"> И в буфер, и в файл</label>
+      </div>
+
+      <div id="fileOptions" class="sub">
+        <div class="radios">
+          <label><input type="radio" name="fileMode" value="new"> Каждый раз новый файл</label>
+          <label><input type="radio" name="fileMode" value="append"> Дописывать в один файл <small class="muted">(накопительный список)</small></label>
+        </div>
+
+        <label class="field" id="fileNameField">
+          <span>Имя файла</span>
+          <input type="text" name="fileName" spellcheck="false">
+        </label>
+        <label class="check" id="saveAsField"><input type="checkbox" name="saveAs"> Каждый раз спрашивать, куда сохранить</label>
+
+        <div id="appendField">
+          <label class="field">
+            <span>Имя накопительного файла</span>
+            <input type="text" name="appendFileName" spellcheck="false">
+          </label>
+          <p class="hint"><span id="logInfo">Накоплено: 0 записей</span>
+            <button type="button" class="link" id="clearLog">очистить</button></p>
+          <p class="hint">Браузер не умеет дописывать в чужие файлы, поэтому расширение хранит накопленный список у себя
+            и при каждом нажатии перезаписывает файл целиком.</p>
+        </div>
+
+        <p class="hint">Путь — относительно папки «Загрузки» браузера; подпапки через <code>/</code>.
+          В имени можно использовать <code>{date}</code>, <code>{time}</code>, <code>{host}</code>, <code>{title}</code>, <code>{count}</code>.
+          Поддерживаются <code>.txt</code>, <code>.md</code>, <code>.html</code>, <code>.csv</code>, <code>.tsv</code>, <code>.json</code>, <code>.log</code>;
+          для остальных в конец добавится <code>.txt</code>.</p>
+
+        <div class="field">
+          <span>Переводы строк в файле и буфере</span>
+          <div class="seg">
+            <label><input type="radio" name="lineEnding" value="auto"> Авто <small class="muted" id="osLabel"></small></label>
+            <label><input type="radio" name="lineEnding" value="crlf"> Windows (CRLF)</label>
+            <label><input type="radio" name="lineEnding" value="lf"> Linux (LF)</label>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" name="bom"> Добавлять UTF-8 BOM <small class="muted">(для старых программ Windows, например Excel при открытии CSV)</small></label>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="reset" class="secondary">Сбросить настройки</button>
+    </div>
+  </div>
+
+  <aside class="col preview-col">
+    <section class="card sticky">
+      <h2>Предпросмотр <small class="muted" id="previewInfo"></small></h2>
+      <pre id="preview" class="preview"></pre>
+      <p class="hint" id="filePreview"></p>
+      <button type="button" id="copyPreview" class="secondary">Скопировать это</button>
+    </section>
+  </aside>
+</main>
+
+<script type="module" src="options.js"></script>
+</body>
+</html>

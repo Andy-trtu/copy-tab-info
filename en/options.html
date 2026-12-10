@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Settings — Copy Page Title & URL</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="top">
+    <img src="icons/icon48.png" width="36" height="36" alt="">
+    <div>
+      <h1>Copy Page Title & URL</h1>
+      <p class="muted">
+        Left-click icon to run. Right-click for settings & quick actions.
+        Hotkey: <kbd id="shortcut">…</kbd> — <button type="button" id="editShortcut" class="link">change</button>
+      </p>
+    </div>
+    <span id="saved" class="saved" role="status"></span>
+  </header>
+
+  <main>
+    <div class="col">
+      <section class="card">
+        <h2>What to copy</h2>
+
+        <label class="field">
+          <span>Format</span>
+          <select id="preset" name="preset"></select>
+        </label>
+
+        <label class="field">
+          <span>Template per tab</span>
+          <textarea id="template" name="template" rows="3" spellcheck="false"></textarea>
+        </label>
+        <div id="chips" class="chips"></div>
+        <p class="hint">
+          Append <code>_md</code>, <code>_html</code>, or <code>_csv</code> to <code>{title}</code> and <code>{url}</code> for escaping (e.g., <code>{title_md}</code>).
+        </p>
+
+        <div class="field">
+          <span>Separator between tabs</span>
+          <div class="seg">
+            <label><input type="radio" name="separator" value="newline"> New line</label>
+            <label><input type="radio" name="separator" value="blank"> Blank line</label>
+            <label><input type="radio" name="separator" value="custom"> Custom</label>
+          </div>
+          <input type="text" id="customSeparator" name="customSeparator" placeholder="\n---\n">
+        </div>
+
+        <label class="field">
+          <span>List header <span class="muted">(if more than one tab; optional)</span></span>
+          <input type="text" name="header" placeholder="Tabs {date} {time}">
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="decodeUrl">
+          Decode readable UTF-8 characters in URLs (e.g., <code>.../wiki/Москва</code> instead of <code>.../wiki/%D0%9C%D0%BE…</code>)
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="richHtml">
+          Also copy rich HTML links (pastes as clickable links in Word, email, Google Docs)
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Which tabs</h2>
+
+        <div class="radios">
+          <label><input type="radio" name="scope" value="current"> Current tab only</label>
+          <label><input type="radio" name="scope" value="highlighted"> Highlighted tabs (Ctrl/Shift + click on tabs)</label>
+          <label><input type="radio" name="scope" value="window"> All tabs in current window</label>
+          <label><input type="radio" name="scope" value="all"> All tabs across all windows</label>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="skipInternal">
+          Skip internal pages (<code>chrome://</code>, <code>browser://</code>, extension pages)
+        </label>
+        <label class="check">
+          <input type="checkbox" name="skipPinned">
+          Skip pinned tabs
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Destination</h2>
+
+        <div class="seg" style="margin-bottom: 12px;">
+          <label><input type="radio" name="destination" value="clipboard"> Clipboard</label>
+          <label><input type="radio" name="destination" value="file"> Save to file</label>
+          <label><input type="radio" name="destination" value="both"> Both clipboard and file</label>
+        </div>
+
+        <div id="fileOptions" class="sub">
+          <div class="radios">
+            <label><input type="radio" name="fileMode" value="new"> New file each time</label>
+            <label><input type="radio" name="fileMode" value="append"> Append to a single file (cumulative log)</label>
+          </div>
+
+          <div id="fileNameField">
+            <label class="field">
+              <span>File name</span>
+              <input type="text" name="fileName">
+            </label>
+            <label id="saveAsField" class="check">
+              <input type="checkbox" name="saveAs">
+              Ask where to save each time
+            </label>
+          </div>
+
+          <div id="appendField">
+            <label class="field">
+              <span>Cumulative file name</span>
+              <input type="text" name="appendFileName">
+            </label>
+            <p class="hint">
+              <span id="logInfo"></span> — <button type="button" id="clearLog" class="link">clear</button>
+            </p>
+            <p class="hint">
+              Browsers do not allow extensions to append directly to disk files, so the extension stores the cumulative log internally and overwrites the file on each run.
+            </p>
+          </div>
+
+          <p class="hint">
+            Path is relative to your browser's Downloads folder; use <code>/</code> for subfolders. Supports <code>{date}</code>, <code>{time}</code>, <code>{host}</code>, <code>{title}</code>, <code>{count}</code>. Supported extensions: <code>.txt</code>, <code>.md</code>, <code>.html</code>, <code>.csv</code>, <code>.tsv</code>, <code>.json</code>, <code>.log</code> (others default to <code>.txt</code>).
+          </p>
+
+          <div class="field">
+            <span>Line endings <span id="osLabel" class="muted"></span></span>
+            <div class="seg">
+              <label><input type="radio" name="lineEnding" value="auto"> Auto</label>
+              <label><input type="radio" name="lineEnding" value="crlf"> Windows (CRLF)</label>
+              <label><input type="radio" name="lineEnding" value="lf"> Linux / macOS (LF)</label>
+            </div>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" name="bom">
+            Add UTF-8 BOM (for legacy Windows apps, e.g., opening CSV in Excel)
+          </label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="reset" class="secondary">Reset settings</button>
+      </div>
+    </div>
+
+    <div class="col">
+      <section class="card sticky">
+        <h2>Preview <span id="previewInfo" class="muted"></span></h2>
+        <pre id="preview" class="preview"></pre>
+        <p id="filePreview" class="hint"></p>
+        <button type="button" id="copyPreview" class="secondary">Copy this</button>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

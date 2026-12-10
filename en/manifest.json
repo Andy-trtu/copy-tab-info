@@ -1,0 +1,47 @@
+{
+"manifest_version": 3,
+"name": "Copy Page Title & URL",
+"short_name": "Copy Links",
+"version": "1.0.0",
+"description": "Left-click the icon to copy page title and URL (or multiple tabs) to clipboard or file. Right-click for settings.",
+"minimum_chrome_version": "109",
+"icons": {
+"16": "icons/icon16.png",
+"32": "icons/icon32.png",
+"48": "icons/icon48.png",
+"128": "icons/icon128.png"
+},
+"action": {
+"default_title": "Copy Page Title & URL\nRight-click for settings",
+"default_icon": {
+"16": "icons/icon16.png",
+"32": "icons/icon32.png"
+}
+},
+"background": {
+"service_worker": "background.js",
+"type": "module"
+},
+"options_ui": {
+"page": "options.html",
+"open_in_tab": true
+},
+"permissions": [
+"tabs",
+"storage",
+"contextMenus",
+"clipboardWrite",
+"offscreen",
+"downloads",
+"scripting",
+"activeTab"
+],
+"commands": {
+"_execute_action": {
+"suggested_key": {
+"default": "Alt+Shift+C"
+},
+"description": "Copy page title and URL"
+}
+}
+}

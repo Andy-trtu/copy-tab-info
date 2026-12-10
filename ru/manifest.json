@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Копировать адрес и заголовок",
+  "short_name": "Копир. ссылки",
+  "version": "1.0.0",
+  "description": "ЛКМ по кнопке — копирует адрес и заголовок страницы (или всех вкладок) в буфер обмена или в файл. ПКМ — настройки.",
+  "minimum_chrome_version": "109",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Копировать адрес и заголовок\nПКМ — настройки",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "tabs",
+    "storage",
+    "contextMenus",
+    "clipboardWrite",
+    "offscreen",
+    "downloads",
+    "scripting",
+    "activeTab"
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Копировать адрес и заголовок"
+    }
+  }
+}
